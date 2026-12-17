@@ -20,12 +20,25 @@
     }
     return {ok:true};
   }
+  function canvases() {
+    const roots = [...document.querySelectorAll('inline-preview')]
+      .filter(e => e.getClientRects().length && !e.closest('[aria-hidden="true"]'));
+    return [...new Set(roots)].map((root, index) => {
+      const monaco = root.querySelector('xap-code-editor .monaco-editor .view-lines');
+      const editor = root.querySelector('[aria-label="Canvas エディタ"], .immersive-editor [contenteditable="true"], textarea, pre, code');
+      const text = (monaco
+        ? [...monaco.querySelectorAll('.view-line')].map(line => line.innerText.replace(/\u00a0/g, ' ')).join('\n')
+        : editor?.innerText ?? editor?.value ?? '').trim();
+      if (!text || /"privacy"\s*:\s*\{[\s\S]*"usageStatisticsEnabled"/.test(text)) return null;
+      return { id: String(index), title: root.querySelector('.title-container .title')?.innerText?.trim() || root.querySelector('h1,h2,[role="heading"]')?.innerText?.trim() || `Canvas ${index + 1}`, text };
+    }).filter(Boolean);
+  }
   chrome.runtime.onMessage.addListener((m, _s, reply) => {
     if (m.type === 'workspace-insert') { try { reply(insert(m.text)); } catch(e) { reply({ok:false,error:e.message}); } }
-    if (m.type === 'workspace-get-output') {
-      const canvas = document.querySelector('canvas-artifact, [data-test-id*="canvas"], .artifact-container');
-      const code = [...document.querySelectorAll('code-block pre, code-block code')].pop();
-      reply({ text: (canvas || code)?.innerText || '' });
+    if (m.type === 'workspace-list-canvases') reply({ version: 2, canvases: canvases() });
+    if (m.type === 'workspace-get-canvas') {
+      const canvas = canvases().find(x => x.id === m.id);
+      reply(canvas ? { canvas } : { error: 'Canvas が見つかりません。一覧を更新してください。' });
     }
   });
 })();
