@@ -1,12 +1,16 @@
 {
   "manifest_version": 3,
   "name": "Gemini Custom Layout & Keybinds",
-  "version": "1.7",
+  "version": "1.8",
   "description": "Geminiの入力サイズ変更、Enterキー挙動変更、プロンプト・見出し目次、コード保存指定、モジュール化されたMarkdownエディタ機能を提供します。",
   "permissions": [
     "downloads",
-    "storage"
+    "storage",
+    "sidePanel",
+    "tabs"
   ],
+  "side_panel": { "default_path": "sidepanel.html" },
+  "action": { "default_title": "作業フォルダパネルを開く" },
   "background": {
     "service_worker": "background.js"
   },
@@ -21,7 +25,9 @@
         "js/markdown-modal.js",
         "js/sidebar.js",
         "js/chat-list.js",
-        "js/rename-helper.js"
+        "js/rename-helper.js",
+        "js/view-controls.js",
+        "js/workspace-bridge.js"
       ],
       "run_at": "document_idle"
     }

@@ -704,3 +704,141 @@ message-content h4 {
 .dark-theme message-content h4 {
     background: hsla(214, 80%, 60%, 0.11);
 }
+
+/* ===== 右下: 文字サイズ・幅の操作パネル ===== */
+message-content,
+chat-window user-query {
+    zoom: var(--gx-font-zoom, 1);
+}
+#gemini-view-controls {
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 5px 6px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #d3d6da;
+    border-radius: 10px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    font-size: 11px;
+    opacity: 0.55;
+    transition: opacity 0.2s;
+}
+#gemini-view-controls:hover {
+    opacity: 1;
+}
+.dark-theme #gemini-view-controls {
+    background: rgba(40, 42, 44, 0.92);
+    border-color: #4a4d51;
+    color: #e3e3e3;
+}
+#gemini-view-controls .gx-view-row {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+#gemini-view-controls .gx-view-name {
+    width: 26px;
+    opacity: 0.75;
+}
+#gemini-view-controls .gx-view-btn {
+    min-width: 24px;
+    height: 22px;
+    padding: 0 5px;
+    font-size: 12px;
+    color: inherit;
+    background: transparent;
+    border: 1px solid #c4c7c5;
+    border-radius: 6px;
+    cursor: pointer;
+}
+#gemini-view-controls .gx-view-btn:hover {
+    background: rgba(11, 87, 208, 0.12);
+}
+#gemini-view-controls .gx-view-reset {
+    min-width: 42px;
+    font-size: 11px;
+}
+
+/* 幅の倍率: 印の付いた要素(元が max-width:px の列)だけを、元の幅×倍率に広げる */
+html[data-gx-wide] [data-gx-lim] {
+    max-width: min(calc(var(--gx-base) * var(--gx-width-factor, 1) / var(--gx-font-zoom, 1)), 100%) !important;
+}
+
+/* 行間: 要素種別ごとに実測した元の行間(--gx-lh-*) × 倍率 */
+html[data-gx-lh] chat-window .markdown p { line-height: calc(var(--gx-lh-p, 1.7) * var(--gx-lh-factor, 1)) !important; }
+html[data-gx-lh] chat-window .markdown li { line-height: calc(var(--gx-lh-li, 1.7) * var(--gx-lh-factor, 1)) !important; }
+html[data-gx-lh] chat-window .markdown h1 { line-height: calc(var(--gx-lh-h1, 1.4) * var(--gx-lh-factor, 1)) !important; }
+html[data-gx-lh] chat-window .markdown h2 { line-height: calc(var(--gx-lh-h2, 1.4) * var(--gx-lh-factor, 1)) !important; }
+html[data-gx-lh] chat-window .markdown h3 { line-height: calc(var(--gx-lh-h3, 1.4) * var(--gx-lh-factor, 1)) !important; }
+html[data-gx-lh] chat-window .markdown h4 { line-height: calc(var(--gx-lh-h4, 1.4) * var(--gx-lh-factor, 1)) !important; }
+html[data-gx-lh] chat-window .markdown h5 { line-height: calc(var(--gx-lh-h5, 1.4) * var(--gx-lh-factor, 1)) !important; }
+html[data-gx-lh] chat-window .markdown h6 { line-height: calc(var(--gx-lh-h6, 1.4) * var(--gx-lh-factor, 1)) !important; }
+html[data-gx-lh] chat-window .markdown td { line-height: calc(var(--gx-lh-td, 1.5) * var(--gx-lh-factor, 1)) !important; }
+html[data-gx-lh] chat-window .markdown th { line-height: calc(var(--gx-lh-th, 1.5) * var(--gx-lh-factor, 1)) !important; }
+html[data-gx-lh] chat-window .markdown blockquote { line-height: calc(var(--gx-lh-blockquote, 1.7) * var(--gx-lh-factor, 1)) !important; }
+
+/* ===== 右サイドバー(プロンプト/見出し目次): 普段は右端に隠し、マウスを乗せると表示 ===== */
+#gemini-prompt-sidebar {
+    /* 幅いっぱいを右へ送り、左端の24pxだけ画面内に残す（right:16px 分も加味） */
+    transform: translateX(calc(100% + 16px - 24px));
+    /* 戻るときは3秒待つ（カーソルが外れてもすぐには閉じない） */
+    transition: transform 0.2s ease 3s, box-shadow 0.2s;
+}
+#gemini-prompt-sidebar:hover,
+#gemini-prompt-sidebar:focus-within {
+    transform: translateX(0);
+    transition-delay: 0s; /* 出るときはすぐ */
+}
+/* 隠れている間は中身を見せず、縦書きの「目次」つまみだけ見せる */
+#gemini-prompt-sidebar > * {
+    transition: opacity 0.15s ease 3s;
+}
+#gemini-prompt-sidebar:not(:hover):not(:focus-within) > * {
+    opacity: 0;
+    pointer-events: none;
+}
+#gemini-prompt-sidebar:hover > *,
+#gemini-prompt-sidebar:focus-within > * {
+    opacity: 1;
+    transition-delay: 0s;
+}
+#gemini-prompt-sidebar::before {
+    content: '◀ 目次';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    writing-mode: vertical-rl;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #5f6368;
+    pointer-events: none;
+    opacity: 1;
+    transition: opacity 0.15s ease 3s;
+}
+#gemini-prompt-sidebar:hover::before,
+#gemini-prompt-sidebar:focus-within::before {
+    opacity: 0;
+    transition-delay: 0s;
+}
+.dark-theme #gemini-prompt-sidebar::before {
+    color: #c4c7c5;
+}
+
+/* ===== 回答本文の見出し(H1〜H6)を太字(Bold)にする ===== */
+message-content h1,
+message-content h2,
+message-content h3,
+message-content h4,
+message-content h5,
+message-content h6 {
+    font-weight: 700 !important;
+}
